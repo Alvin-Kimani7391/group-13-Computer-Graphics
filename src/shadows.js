@@ -112,6 +112,7 @@ export function setLightPosition(x, y, z) {
  * Returns the helper; remove it with scene.remove(helper).
  */
 export function addShadowDebugHelper(scene) {
+  if (!current.objects?.directionalLight) return null;
   const helper = new THREE.CameraHelper(
     current.objects.directionalLight.shadow.camera
   );

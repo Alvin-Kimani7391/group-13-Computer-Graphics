@@ -3,6 +3,12 @@ import * as THREE from 'three';
 
 import { createScene } from './scene.js';
 import { createGeometry } from './geometry.js';
+import { createCamera } from './camera.js';
+import { createLighting } from './lighting.js';
+import { createEnvironment } from './environment.js';
+import { createControls } from './controls.js';
+import { createUI } from './ui.js';
+import { enableShadows } from './shadows.js';
 
 // Create scene
 const scene = createScene();
@@ -11,15 +17,7 @@ const scene = createScene();
 const objects = createGeometry(scene);
 
 // Camera
-const camera = new THREE.PerspectiveCamera(
-    60,
-    window.innerWidth / window.innerHeight,
-    0.1,
-    1000
-);
-
-camera.position.set(9, 7, 12);
-camera.lookAt(0, 1, 0);
+const camera = createCamera();
 
 // Renderer
 const renderer = new THREE.WebGLRenderer({
@@ -35,27 +33,21 @@ renderer.domElement.id = 'three-canvas';
 
 document.body.appendChild(renderer.domElement);
 
-// TEMPORARY PREVIEW LIGHTING
-// Member 4 will implement the final lighting module.
-const ambientLight = new THREE.HemisphereLight(
-    0xffffff,
-    0x444455,
-    2
-);
+const lights = createLighting(scene);
+const objectsWithLight = {
+    ...objects,
+    directionalLight: lights.directionalLight
+};
 
-scene.add(ambientLight);
-
-const directionalLight = new THREE.DirectionalLight(
-    0xffffff,
-    3
-);
-
-directionalLight.position.set(-5, 10, 5);
-scene.add(directionalLight);
+enableShadows(renderer, objectsWithLight);
+const environment = createEnvironment(renderer, scene, objects);
+const controls = createControls(camera, renderer);
+createUI(objectsWithLight, environment);
 
 // Animation loop
 function animate() {
     requestAnimationFrame(animate);
+    controls.update();
 
     // Small rotation to make the geometry easier to inspect
     objects.cube.rotation.y += 0.003;
