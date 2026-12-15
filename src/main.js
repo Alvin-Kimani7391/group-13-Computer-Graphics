@@ -4,6 +4,7 @@ import { createScene } from './scene.js';
 import { createGeometry } from './geometry.js';
 import { createCamera } from './camera.js';
 import { createControls } from './controls.js';
+import { createLighting } from './lighting.js';
 
 // Create scene
 const scene = createScene();
@@ -29,20 +30,8 @@ document.body.appendChild(renderer.domElement);
 // Create camera controls
 const controls = createControls(camera, renderer.domElement);
 
-// Temporary preview lighting
-const ambientLight = new THREE.HemisphereLight(
-    0xffffff,
-    0x444455,
-    2
-);
-scene.add(ambientLight);
-
-const directionalLight = new THREE.DirectionalLight(
-    0xffffff,
-    3
-);
-directionalLight.position.set(-5, 10, 5);
-scene.add(directionalLight);
+// Create lighting
+const lights = createLighting(scene);
 
 // Animation loop
 function animate() {
